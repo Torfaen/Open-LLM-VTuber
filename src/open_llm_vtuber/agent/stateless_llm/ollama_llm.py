@@ -1,4 +1,5 @@
 import atexit
+from typing import Any, Dict
 import requests
 from loguru import logger
 from .openai_compatible_llm import AsyncLLM
@@ -15,6 +16,9 @@ class OllamaLLM(AsyncLLM):
         temperature: float = 1.0,
         keep_alive: float = -1,
         unload_at_exit: bool = True,
+        top_p: float | None = None,
+        repetition_penalty: float | None = None,
+        extra_body: Dict[str, Any] | None = None,
     ):
         self.keep_alive = keep_alive
         self.unload_at_exit = unload_at_exit
@@ -26,6 +30,9 @@ class OllamaLLM(AsyncLLM):
             organization_id=organization_id,
             project_id=project_id,
             temperature=temperature,
+            top_p=top_p,
+            repetition_penalty=repetition_penalty,
+            extra_body=extra_body,
         )
         try:
             # preload model

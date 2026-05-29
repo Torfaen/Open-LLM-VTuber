@@ -110,6 +110,11 @@ character_config:
         project_id: null # 项目 ID
         model: 'qwen2.5:latest' # 使用的模型
         temperature: 1.0 # 温度，介于 0 到 2 之间
+        # 以下为可选，对接 vLLM 等时按需填写（repetition_penalty 会合并进 extra_body）
+        # top_p: 0.9
+        # repetition_penalty: 1.15
+        # extra_body:
+        #   enable_thinking: false
         interrupt_method: 'user'
         # 用于表示中断信号的方法(提示词模式)。
         # 如果LLM支持在聊天记忆中的任何位置插入系统提示词，请使用'system'。
@@ -349,6 +354,10 @@ character_config:
       batch_size: '1' # 批处理大小
       media_type: 'wav' # 媒体类型
       streaming_mode: 'false' # 流模式
+      top_k: 5
+      ref_random_top_n: 1
+      top_p: 1.0
+      temperature: 1.0
 
     fish_api_tts:
       # Fish TTS API 的 API 密钥。

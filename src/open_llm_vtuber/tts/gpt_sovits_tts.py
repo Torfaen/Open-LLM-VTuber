@@ -16,20 +16,42 @@ class TTSEngine(TTSInterface):
         ref_audio_path: str = "",
         prompt_lang: str = "zh",
         prompt_text: str = "",
+        auto_ref: bool = False,
+        ref_top_k: int = 1,
+        ref_random_top_n: int = 1,
+        ref_style: str = "",
         text_split_method: str = "cut5",
         batch_size: str = "1",
         media_type: str = "wav",
-        streaming_mode: str = "ture",
+        streaming_mode: str = "false",
+        top_k: int = 5,
+        top_p: float = 1.0,
+        temperature: float = 1.0,
     ):
         self.api_url = api_url
         self.text_lang = text_lang
         self.ref_audio_path = ref_audio_path
         self.prompt_lang = prompt_lang
         self.prompt_text = prompt_text
+        self.auto_ref = self._as_bool(auto_ref)
+        self.ref_top_k = ref_top_k
+        self.ref_random_top_n = ref_random_top_n
+        self.ref_style = ref_style or ""
         self.text_split_method = text_split_method
         self.batch_size = batch_size
         self.media_type = media_type
         self.streaming_mode = streaming_mode
+        self.top_k = top_k
+        self.top_p = top_p
+        self.temperature = temperature
+
+    @staticmethod
+    def _as_bool(value):
+        if isinstance(value, bool):
+            return value
+        if value is None:
+            return False
+        return str(value).strip().lower() not in {"", "0", "false", "no", "off", "none"}
 
     def generate_audio(self, text, file_name_no_ext=None):
         file_name = self.generate_cache_file_name(file_name_no_ext, self.media_type)
@@ -38,14 +60,27 @@ class TTSEngine(TTSInterface):
         data = {
             "text": cleaned_text,
             "text_lang": self.text_lang,
-            "ref_audio_path": self.ref_audio_path,
-            "prompt_lang": self.prompt_lang,
-            "prompt_text": self.prompt_text,
+            "auto_ref": self.auto_ref,
+            "ref_top_k": self.ref_top_k,
+            "ref_random_top_n": self.ref_random_top_n,
+            "ref_style": self.ref_style,
             "text_split_method": self.text_split_method,
             "batch_size": self.batch_size,
             "media_type": self.media_type,
             "streaming_mode": self.streaming_mode,
+            "top_k": self.top_k,
+            "top_p": self.top_p,
+            "temperature": self.temperature,
         }
+
+        if not self.auto_ref:
+            data.update(
+                {
+                    "ref_audio_path": self.ref_audio_path,
+                    "prompt_lang": self.prompt_lang,
+                    "prompt_text": self.prompt_text,
+                }
+            )
 
         # Send POST request to the TTS API
         response = requests.get(self.api_url, params=data, timeout=120)

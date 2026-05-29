@@ -39,6 +39,9 @@ class LLMFactory:
                 organization_id=kwargs.get("organization_id"),
                 project_id=kwargs.get("project_id"),
                 temperature=kwargs.get("temperature"),
+                top_p=kwargs.get("top_p"),
+                repetition_penalty=kwargs.get("repetition_penalty"),
+                extra_body=kwargs.get("extra_body"),
             )
         if llm_provider == "stateless_llm_with_template":
             return StatelessLLMWithTemplate(
@@ -59,6 +62,9 @@ class LLMFactory:
                 temperature=kwargs.get("temperature"),
                 keep_alive=kwargs.get("keep_alive"),
                 unload_at_exit=kwargs.get("unload_at_exit"),
+                top_p=kwargs.get("top_p"),
+                repetition_penalty=kwargs.get("repetition_penalty"),
+                extra_body=kwargs.get("extra_body"),
             )
 
         elif llm_provider == "llama_cpp_llm":

@@ -1,5 +1,5 @@
 # config_manager/llm.py
-from typing import ClassVar, Literal
+from typing import Any, ClassVar, Literal
 from pydantic import BaseModel, Field
 from .i18n import I18nMixin, Description
 
@@ -64,6 +64,9 @@ class OpenAICompatibleConfig(StatelessLLMBaseConfig):
     organization_id: str | None = Field(None, alias="organization_id")
     project_id: str | None = Field(None, alias="project_id")
     temperature: float = Field(1.0, alias="temperature")
+    top_p: float | None = Field(None, alias="top_p")
+    repetition_penalty: float | None = Field(None, alias="repetition_penalty")
+    extra_body: dict[str, Any] | None = Field(None, alias="extra_body")
 
     _OPENAI_COMPATIBLE_DESCRIPTIONS: ClassVar[dict[str, Description]] = {
         "base_url": Description(en="Base URL for the API endpoint", zh="API的URL端点"),
@@ -78,6 +81,18 @@ class OpenAICompatibleConfig(StatelessLLMBaseConfig):
         "temperature": Description(
             en="What sampling temperature to use, between 0 and 2.",
             zh="使用的采样温度，介于 0 和 2 之间。",
+        ),
+        "top_p": Description(
+            en="Nucleus sampling (optional). e.g. 0.9 for vLLM / OpenAI-compatible servers.",
+            zh="核采样 top_p（可选），如 vLLM 等 OpenAI 兼容服务常用 0.9。",
+        ),
+        "repetition_penalty": Description(
+            en="Optional. Often sent via extra_body to vLLM (e.g. 1.1–1.2).",
+            zh="可选。通常通过 extra_body 发给 vLLM 等后端（如 1.1–1.2）。",
+        ),
+        "extra_body": Description(
+            en="Optional extra JSON fields merged into the request (e.g. enable_thinking: false for Qwen3 on vLLM).",
+            zh="可选。合并进请求体的扩展字段（如 vLLM 上 Qwen3 的 enable_thinking: false）。",
         ),
     }
 
