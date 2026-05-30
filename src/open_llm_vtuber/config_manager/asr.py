@@ -35,6 +35,7 @@ class FasterWhisperConfig(I18nMixin):
     compute_type: Literal["int8", "float16", "float32"] = Field(
         "int8", alias="compute_type"
     )
+    prompt: str = Field("", alias="prompt")
 
     DESCRIPTIONS: ClassVar[Dict[str, Description]] = {
         "model_path": Description(
@@ -54,6 +55,10 @@ class FasterWhisperConfig(I18nMixin):
         "compute_type": Description(
             en="Compute type for the model (int8, float16, or float32)",
             zh="模型的计算类型（int8、float16 或 float32）",
+        ),
+        "prompt": Description(
+            en="Prompt text to help recognition of domain-specific words",
+            zh="用于辅助识别领域词/小众词的提示词",
         ),
     }
 
@@ -192,6 +197,10 @@ class SherpaOnnxASRConfig(I18nMixin):
     whisper_decoder: Optional[str] = Field(None, alias="whisper_decoder")
     sense_voice: Optional[str] = Field(None, alias="sense_voice")
     tokens: str = Field(..., alias="tokens")
+    hotwords_file: str = Field("", alias="hotwords_file")
+    hotwords_score: float = Field(1.5, alias="hotwords_score")
+    modeling_unit: str = Field("", alias="modeling_unit")
+    bpe_vocab: str = Field("", alias="bpe_vocab")
     num_threads: int = Field(4, alias="num_threads")
     use_itn: bool = Field(True, alias="use_itn")
     provider: Literal["cpu", "cuda", "rocm"] = Field("cpu", alias="provider")
@@ -228,6 +237,22 @@ class SherpaOnnxASRConfig(I18nMixin):
             en="Path to SenseVoice model", zh="SenseVoice 模型路径"
         ),
         "tokens": Description(en="Path to tokens file", zh="词元文件路径"),
+        "hotwords_file": Description(
+            en="Path to hotwords file for boosting rare words",
+            zh="用于增强小众词识别的热词文件路径",
+        ),
+        "hotwords_score": Description(
+            en="Boost score for hotwords",
+            zh="热词增强分数",
+        ),
+        "modeling_unit": Description(
+            en="Modeling unit used for hotwords",
+            zh="热词使用的建模单元",
+        ),
+        "bpe_vocab": Description(
+            en="Path to BPE vocabulary for hotwords",
+            zh="热词所需 BPE 词表路径",
+        ),
         "num_threads": Description(en="Number of threads to use", zh="使用的线程数"),
         "use_itn": Description(
             en="Enable inverse text normalization", zh="启用反向文本归一化"

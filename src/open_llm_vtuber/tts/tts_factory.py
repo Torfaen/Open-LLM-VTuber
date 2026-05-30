@@ -83,10 +83,17 @@ class TTSFactory:
                 ref_audio_path=kwargs.get("ref_audio_path"),
                 prompt_lang=kwargs.get("prompt_lang"),
                 prompt_text=kwargs.get("prompt_text"),
+                auto_ref=kwargs.get("auto_ref", False),
+                ref_top_k=kwargs.get("ref_top_k", 1),
+                ref_random_top_n=kwargs.get("ref_random_top_n", 1),
+                ref_style=kwargs.get("ref_style"),
                 text_split_method=kwargs.get("text_split_method"),
                 batch_size=kwargs.get("batch_size"),
                 media_type=kwargs.get("media_type"),
                 streaming_mode=kwargs.get("streaming_mode"),
+                top_k=kwargs.get("top_k", 5),
+                top_p=kwargs.get("top_p", 1.0),
+                temperature=kwargs.get("temperature", 1.0),
             )
         elif engine_type == "siliconflow_tts":
             from .siliconflow_tts import SiliconFlowTTS

@@ -181,6 +181,14 @@ class GPTSoVITSConfig(I18nMixin):
     batch_size: str = Field(..., alias="batch_size")
     media_type: str = Field(..., alias="media_type")
     streaming_mode: str = Field(..., alias="streaming_mode")
+    auto_ref: bool = Field(False, alias="auto_ref")
+    ref_top_k: int = Field(1, alias="ref_top_k")
+    ref_random_top_n: int = Field(1, alias="ref_random_top_n")
+    ref_emotion: Optional[str] = Field(None, alias="ref_emotion")
+    ref_style: Optional[str] = Field(None, alias="ref_style")
+    top_k: int = Field(5, alias="top_k")
+    top_p: float = Field(1.0, alias="top_p")
+    temperature: float = Field(1.0, alias="temperature")
 
     DESCRIPTIONS: ClassVar[Dict[str, Description]] = {
         "api_url": Description(
@@ -198,6 +206,30 @@ class GPTSoVITSConfig(I18nMixin):
         "batch_size": Description(en="Batch size for processing", zh="处理批次大小"),
         "media_type": Description(en="Output media type", zh="输出媒体类型"),
         "streaming_mode": Description(en="Enable streaming mode", zh="启用流式模式"),
+        "auto_ref": Description(
+            en="Enable VoiceRef automatic reference selection", zh="Enable VoiceRef automatic reference selection"
+        ),
+        "ref_top_k": Description(
+            en="VoiceRef candidate count", zh="VoiceRef candidate count"
+        ),
+        "ref_random_top_n": Description(
+            en="Randomly choose one reference from the top N VoiceRef candidates", zh="Randomly choose one reference from the top N VoiceRef candidates"
+        ),
+        "ref_emotion": Description(
+            en="VoiceRef emotion hint", zh="VoiceRef emotion hint"
+        ),
+        "ref_style": Description(
+            en="VoiceRef style hint", zh="VoiceRef style hint"
+        ),
+        "top_k": Description(
+            en="GPT top-k sampling (api_v2 /tts)", zh="GPT 采样 top_k，与 api_v2 的 /tts 一致"
+        ),
+        "top_p": Description(
+            en="GPT top-p sampling (api_v2 /tts)", zh="GPT 采样 top_p，与 WebUI/接口一致"
+        ),
+        "temperature": Description(
+            en="GPT sampling temperature (api_v2 /tts)", zh="GPT 采样 temperature，与 WebUI/接口一致"
+        ),
     }
 
 

@@ -3,7 +3,7 @@ This class is responsible for handling asynchronous interaction with OpenAI API 
 endpoints for language generation.
 """
 
-from typing import AsyncIterator, List, Dict, Any
+from typing import Any, AsyncIterator, Dict, List
 from openai import (
     AsyncStream,
     AsyncOpenAI,
@@ -30,6 +30,9 @@ class AsyncLLM(StatelessLLMInterface):
         organization_id: str = "z",
         project_id: str = "z",
         temperature: float = 1.0,
+        top_p: float | None = None,
+        repetition_penalty: float | None = None,
+        extra_body: Dict[str, Any] | None = None,
     ):
         """
         Initializes an instance of the `AsyncLLM` class.
@@ -41,10 +44,16 @@ class AsyncLLM(StatelessLLMInterface):
         - project_id (str, optional): The project ID for the OpenAI API. Defaults to "z".
         - llm_api_key (str, optional): The API key for the OpenAI API. Defaults to "z".
         - temperature (float, optional): What sampling temperature to use, between 0 and 2. Defaults to 1.0.
+        - top_p (float, optional): Nucleus sampling; forwarded when set.
+        - repetition_penalty (float, optional): Merged into extra_body for backends like vLLM.
+        - extra_body (dict, optional): Extra fields merged into the request (e.g. enable_thinking).
         """
         self.base_url = base_url
         self.model = model
         self.temperature = temperature
+        self.top_p = top_p
+        self.repetition_penalty = repetition_penalty
+        self.extra_body = extra_body
         self.client = AsyncOpenAI(
             base_url=base_url,
             organization=organization_id,
@@ -97,14 +106,25 @@ class AsyncLLM(StatelessLLMInterface):
 
             available_tools = tools if self.support_tools else NOT_GIVEN
 
-            stream: AsyncStream[
-                ChatCompletionChunk
-            ] = await self.client.chat.completions.create(
-                messages=messages_with_system,
-                model=self.model,
-                stream=True,
-                temperature=self.temperature,
-                tools=available_tools,
+            create_kwargs: Dict[str, Any] = {
+                "messages": messages_with_system,
+                "model": self.model,
+                "stream": True,
+                "temperature": self.temperature,
+                "tools": available_tools,
+            }
+            if self.top_p is not None:
+                create_kwargs["top_p"] = self.top_p
+            extra_merged: Dict[str, Any] = {}
+            if self.extra_body:
+                extra_merged.update(self.extra_body)
+            if self.repetition_penalty is not None:
+                extra_merged["repetition_penalty"] = self.repetition_penalty
+            if extra_merged:
+                create_kwargs["extra_body"] = extra_merged
+
+            stream: AsyncStream[ChatCompletionChunk] = (
+                await self.client.chat.completions.create(**create_kwargs)
             )
             logger.debug(
                 f"Tool Support: {self.support_tools}, Available tools: {available_tools}"
@@ -222,6 +242,15 @@ class AsyncLLM(StatelessLLMInterface):
             logger.info(f"Model: {self.model}")
             logger.info(f"Messages: {messages}")
             logger.info(f"temperature: {self.temperature}")
+            if self.top_p is not None:
+                logger.info(f"top_p: {self.top_p}")
+            _log_extra: Dict[str, Any] = {}
+            if self.extra_body:
+                _log_extra.update(self.extra_body)
+            if self.repetition_penalty is not None:
+                _log_extra["repetition_penalty"] = self.repetition_penalty
+            if _log_extra:
+                logger.info(f"extra_body (merged): {_log_extra}")
             yield "Error calling the chat endpoint: Error occurred while generating response. See the logs for details."
 
         finally:
